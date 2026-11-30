@@ -47,17 +47,17 @@ Java 17, Maven 3.8, and Docker are required.
 mvn clean install
 ```
 
-This will produce an executabler jar `pass-core-main/target/pass-core-main-<release>-exec.jar` and a docker image `ghcr.io/eclipse-pass/pass-core-main`.
+This will produce an executabler jar `target/pass-core-main-<release>-exec.jar` and a docker image `ghcr.io/eclipse-pass/pass-core-main`.
 
 #### Running the local build
 
-After you have run `mvn clean install`, execute the following command from the `pass-core-main` directory:
+After you have run `mvn clean install`, execute the following command from the project directory:
 
 ```shell
 java -Dspring.profiles.active=standalone -jar target/pass-core-main-<release>-exec.jar
 ```
 
-This command will use the `standalone` spring profile configured in the `pass-core-main/src/main/resources/application.yml` file. Only the pass_core backend user and password are available for authentication with the `standalone` profile, no SAML authentication. **This configuration should not be used in production, it is only meant for testing purposes.**
+This command will use the `standalone` spring profile configured in the `src/main/resources/application.yml` file. Only the pass_core backend user and password are available for authentication with the `standalone` profile, no SAML authentication. **This configuration should not be used in production, it is only meant for testing purposes.**
 
 You can verify it is running by making a request like:
 
@@ -71,7 +71,7 @@ Run `mvn clean install`. Then go to the [pass-docker](https://github.com/eclipse
 
 ### Configuration
 
-The application is configured by its `pass-core-main/src/main/resources/application.yaml` which in turn references a number of environment variables.
+The application is configured by its `src/main/resources/application.yaml` which in turn references a number of environment variables.
 
 By default, pass-core-main will run with a typical production configuration. In order to run the default configuration, the environment variables below must be set with appropriate values for your environment.
 
@@ -112,7 +112,7 @@ Environment variables:
 | `PASS_CORE_POLICY_INSTITUTIONAL_POLICY_TITLE`    |                              | Title of the institutional policy                                                                                       |
 | `PASS_CORE_POLICY_INSTITUTIONAL_REPOSITORY_NAME` |                              | Name of institutional repository                                                                                        |
 
-The liquibase changelog located `pass-core-main/src/main/resources/db/changelog/changelog.yaml` will create the pass-core database schema if needed.
+The liquibase changelog located `src/main/resources/db/changelog/changelog.yaml` will create the pass-core database schema if needed.
 
 If `PASS_CORE_USE_SQS` is `true`, then pass-core will attempt to connect to Amazon SQS. For testing purposes, you can set `AWS_REGION`, `AWS_ACCESS_KEY_ID`, and `AWS_SECRET_ACCESS_KEY` for connecting to AWS resources. In production, AWS IAM Service Roles should be used.
 
@@ -265,7 +265,7 @@ The id of the Deposit will be set in the `deposit` field of the message.
 
 ### Debugging problems
 
-To get more information, try changing the logging levels set in `pass-core-main/src/main/resources/logback-spring.xml`.
+To get more information, try changing the logging levels set in `src/main/resources/logback-spring.xml`.
 You might also try setting properties like `-Dlogging.level.org.eclipse.pass=DEBUG`.
 
 The [Elide Docs](https://elide.io/pages/guide/v6/12-audit.html) provide more information on logging and debugging.
