@@ -38,15 +38,13 @@ reports in Maven and integrating the analysis within GitHub Actions.
 
 ## Setting up the POM
 
-Both PASS Core and PASS Support are multi-module projects which require a specific setup  
+PASS Support is a multi-module project which requires a specific setup.
 
 * Agent Preparation: The JaCoCo Java agent is configured to run before the test execution phase. This is done using the
 `prepare-agent` goal in the parent `pom.xml`. 
 * Aggregate Report Module: A module is designated as the aggregate report module, which collects all the reports from 
 the individual modules in the project. This module's `pom.xml` runs the `report-aggregate` goal during the `verify` 
-stage. This module is named:
-  * for PASS Core: `jacoco-aggregate-report-pass-core`
-  * for PASS Support: `jacoco-aggregate-report-pass-support`
+stage. This module is named `jacoco-aggregate-report-pass-support`.
 * Individual modules must declare the `prepare-agent` goal in their `pom.xml`
 * SonarQube
   * The SonarQube Scanner is added to the parent `pom.xml`
