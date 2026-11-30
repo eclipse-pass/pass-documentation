@@ -38,7 +38,7 @@ PASS has three different types of tests that are run against the application, an
 
 * **Unit Tests**
     * If introducing new functionality, please ensure new code is covered by at least one unit test which includes both success and failure states.
-        * A few examples of this are [here](https://github.com/eclipse-pass/pass-support/blob/79ad19ed4d2592c342e7cdfdf652a8f7aef3eaa2/pass-deposit-services/deposit-core/src/test/java/org/eclipse/pass/deposit/service/DepositProcessorIT.java#L54) and [here](https://github.com/eclipse-pass/pass-core/blob/e9e853ac7eea05f595fdcd5342ddea99c0798e38/pass-core-main/src/test/java/org/eclipse/pass/object/ElidePassClientTest.java#L84).
+        * A few examples of this are [here](https://github.com/eclipse-pass/pass-support/blob/79ad19ed4d2592c342e7cdfdf652a8f7aef3eaa2/pass-deposit-services/deposit-core/src/test/java/org/eclipse/pass/deposit/service/DepositProcessorIT.java#L54) and [here](https://github.com/eclipse-pass/pass-core/blob/main/src/test/java/org/eclipse/pass/object/ElidePassClientTest.java#L84).
     * If performing a bug fix, include a test to ensure that the bug was fixed.
     * In general, unit tests should run quickly.
 * **Integration Tests**
