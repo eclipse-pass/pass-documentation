@@ -54,10 +54,10 @@ This will produce an executabler jar `pass-core-main/target/pass-core-main-<rele
 After you have run `mvn clean install`, execute the following command from the `pass-core-main` directory:
 
 ```shell
-java -Dspring.config.import=file:./src/test/resources/application-test.yml -jar target/pass-core-main-<release>-exec.jar
+java -Dspring.profiles.active=standalone -jar target/pass-core-main-<release>-exec.jar
 ```
 
-This command will use the configuration defined in the `pass-core-main/src/test/resources/application-test.yml` file. **This configuration should not be used in production, it is only meant for testing purposes.**
+This command will use the `standalone` spring profile configured in the `pass-core-main/src/main/resources/application.yml` file. Only the pass_core backend user and password are available for authentication with the `standalone` profile, no SAML authentication. **This configuration should not be used in production, it is only meant for testing purposes.**
 
 You can verify it is running by making a request like:
 
@@ -142,15 +142,7 @@ Use `PASS_CORE_SP_ID` to set the identifier of the pass-core SP, `PASS_CORE_IDP_
 `PASS_CORE_SP_ACS` for the Assertion Consumer Service of the SP and `PASS_CORE_LOGIN_PROCESSING_PATH` to set the path for handling login from the IDP.
 Note that `PASS_CORE_SP_ACS` is a URL which must match the path specified in `PASS_CORE_LOGIN_PROCESSING_PATH`.
 
-The `application-test.yml` configuration is are set such that the integration tests can run against a [SimpleSAMLphp based IDP](https://github.com/kenchan0130/docker-simplesamlphp/) using resources included in `saml2/`. These defaults should not be used in production.
-
-The image can be run with:
-
-```shell
-docker run --name=idp -p 8090:8080 -e SIMPLESAMLPHP_SP_ENTITY_ID=https://sp.pass/shibboleth -e SIMPLESAMLPHP_SP_ASSERTION_CONSUMER_SERVICE=http://localhost:8080/login/saml2/sso/pass -e SIMPLESAMLPHP_IDP_BASE_URL=http://localhost:8090/   -v ./pass-core/pass-core/main/src/test/resources/saml2/authsources.php:/var/www/simplesamlphp/config/authsources.php -d kenchan0130/simplesamlphp
-```
-
-Note the volume mount which is set the user information appropriately for PASS.
+The `application-test.yml` configuration is set such that the integration tests can run against a stubbed IDP named [TestSamlIdp](https://github.com/eclipse-pass/pass-core/blob/main/src/test/java/org/eclipse/pass/main/TestSamlIdp.java). **This configuration should not be used in production, it is only meant for testing purposes.**
 
 ### CSRF protection
 
