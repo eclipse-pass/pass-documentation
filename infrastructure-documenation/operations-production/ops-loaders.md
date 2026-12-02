@@ -24,55 +24,62 @@ retrying failed loads with a certain number of attempts and interval wait time.
 
 ## NIHMS Data Loader
 
-* **AWS Batch:** The NIHMS Loader is executed as a batch job using AWS Batch. It pulls data from the NLM’s Public Access 
-Compliance Monitor (PACM) API updating and creating submissions.
+* **AWS Batch:** The NIHMS Loader is executed as a batch job using AWS Batch. It logs in to NIHMS, downloads the
+manuscripts of the institution from the NIHMS institutional monitor, and updates and creates submissions.
 * **ECS:** The batch job is executed in ECS Fargate within AWS. The environment is
 deployed in the main VPC.
 * **EventBridge:** AWS EventBridge is used to schedule the execution of the NIHMS Loader job.
+* **Systems Manager Parameter Store:** The eRA Commons credentials used to log in to NIHMS, the ID of the NIHMS
+repository and the PASS Core credentials are read from the parameter store. The task role of the batch job must be
+allowed to read and decrypt these parameters.
 
-### PACM API Token
+### NIHMS Login Credentials
 
-The NIHMS Data Loader Harvester process requires an NIHMS API Authentication token. This token is available from the 
-NIHMS/PACM utils page and is valid for three months. 
+The NIHMS Data Loader logs in to NIHMS with an eRA Commons account to download the data of the
+[NIHMS institutional monitor](https://www.nihms.nih.gov/institution/). There is no API token to obtain or refresh.
 
-In order to obtain a NIHMS API Authentication token, you must create an account with NIH/ERA. See this page for 
-instructions on creating a User Account with NIH/eRACommons: [Create Commons Account](https://www.era.nih.gov/erahelp/ams_new/Content/Create_Accounts/Create_User_Accts/Create_Acct_External.htm)
+See this page for instructions on creating a User Account with NIH/eRACommons:
+[Create Commons Account](https://www.era.nih.gov/erahelp/ams_new/Content/Create_Accounts/Create_User_Accts/Create_Acct_External.htm)
 
 * System Owner: The system owner is the NIH, but account management is delegated to a University’s Office of Sponsored
 Research. In JHU’s case, this is: [Johns Hopkins University Research Administration](https://jhura.jhu.edu/). For any 
 other university setting up their own NIHMS data loader, it will be the Office of Sponsored Research that creates the 
-account for the API key.
+account.
 
 * Account Setup: In the case of JHU, the account needs to be set up by [JHU Research Administration](https://jhura.jhu.edu/).
 They will need to have the following permissions in order to create an account: SO, AO, AA, or BO and they cannot be 
 affiliated with more than one institution.
 
+* Account Requirements: The account must be able to open the institutional monitor of the institution after logging in
+to [NIHMS](https://www.nihms.nih.gov/login/) with the eRA Commons option. It must sign in with a user name and password
+only. The NIHMS Data Loader cannot answer a request for a second factor.
+
 If any modifications to the account need to be made, such as changing the associated email with the account, it will
 need to be done via the eRA administrator.
 
+The credentials are stored as `SecureString` parameters in the AWS Systems Manager Parameter Store:
+
+| Parameter                            | Value                                  |
+|:-------------------------------------|:---------------------------------------|
+| `/config/pass-nihms/NIHMS_USER`      | The eRA Commons login username         |
+| `/config/pass-nihms/NIHMS_PASSWORD`  | The eRA Commons login password         |
+| `/config/pass-nihms/NIHMS_REPO_ID`   | The ID of the NIHMS repository in PASS |
+
+The batch job loads them by setting the `SPRING_CONFIG_IMPORT` environment variable to
+`aws-parameterstore:/config/pass-core-client/;aws-parameterstore:/config/pass-nihms/`.
+
+When the password of the eRA Commons account is changed, update the `NIHMS_PASSWORD` parameter. The next run of the
+NIHMS Data Loader uses the new value.
+
+The parameters `NIHMS_API_INST`, `NIHMS_API_IPF` and `NIHMS_API_TOKEN`, and the scheduled job that ran the
+`pass-nihms-token-refresh` image, were used with the retired NIH Public Access Compliance Monitor (PACM) and are no
+longer needed.
+
+### NIHMS Login Failures
+
+If the NIHMS Data Loader cannot log in, the batch job fails and the log names the page where the login stopped. The
+usual causes are an expired or changed password, an account that now requires a second factor, or a change to the NIH
+sign-in pages. While the cause is being fixed, the CSV can be downloaded from the institutional monitor in a browser and
+loaded by running the NIHMS Data Loader with the `-f` option.
+
 More information regarding the NIHMS Loader can be found in the [Developer Documentation NIHMS Loader section](../../developer-documentation/data-loaders/nihms-loader.md)
-
-### NIHMS API Token Refresh Automation
-
-There currently is no NIHMS/PACM API available to refresh the NIHMS API authentication token. Obtaining/refreshing the 
-token must be done using the NIHMS PACM website.
-
-PASS has created a Robotic Process Automation (RPA) to generate a new API Token and set the token into a store. The 
-default store is an AWS Parameter Store. The Token is generated by running a script that logs into the PACM utils page 
-using th ERA Commons login, clicks on the API Token link, and writes the new token to a file named in the 
-`NIHMS_OUTFILE` environment variable. The value in the `NIHMS_OUTFILE` file is then set into the parameter store.
-
-There is a Docker image available named `ghcr.io/eclipse-pass/pass-nihms-token-refresh:<version>`.
-
-To run the token refresh RPA, the following needs to be passed to the docker image as environment variables:
-
-* `NIHMS_USER` : The ERA Commons login username  
-* `NIHMS_PASSWORD` : The ERA Commons login password  
-* `NIHMS_OUTFILE` : The full path to the file to write the new token
-
-```
-docker run -e NIHMS_USER=<era_user> -e NIHMS_PASSWORD=<era_password> -e NIHMS_OUTFILE=<path_to_outfile> ghcr.io/eclipse-pass/pass-nihms-token-refresh:<version>
-```
-
-If you are setting the token into AWS Parameter Store, the RPA assumes that the needed AWS CLI authentication are in
-place such as passing AWS keys as environment variables or using IAM roles.
