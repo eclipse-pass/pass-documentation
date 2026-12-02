@@ -126,6 +126,7 @@ The full set of properties:
 | nihmsetl.http.read-timeout-ms    | 120000                                                | Time allowed for NIHMS to respond.                                                                                                           |
 | nihmsetl.http.connect-timeout-ms | 30000                                                 | Time allowed for establishing a connection.                                                                                                  |
 | nihmsetl.harvest.months          | 3                                                     | Number of months of NIHMS activity to download, counting back from today. Can be set for one run with the `-m` option.                       |
+| nihmsetl.harvest.batch-months    | 2                                                     | The most months of activity to download in one request. The months to harvest are downloaded in batches of this size. Can be set for one run with the `-b` option.|
 | nihmsetl.stalled.days            | 30                                                    | Number of days NIHMS waits on the submitter or reviewer before the `RepositoryCopy` is `stalled`.                                            |
 | nihmsetl.repository.id           | ${NIHMS_REPO_ID}                                      | ID of the NIHMS `Repository` in PASS.                                                                                                        |
 | nihmsetl.pmcurl.template         | https://www.ncbi.nlm.nih.gov/pmc/articles/%s/         | Template of the `accessUrl` of a `RepositoryCopy`, `%s` is replaced by the PMC ID.                                                           |
@@ -144,12 +145,15 @@ The simplest way to run the NIHMS Loader is to set the environment variables and
 java -jar pass-nihms-loader-exec.jar
 ```
 
-This logs in to NIHMS, downloads the manuscripts with activity in the last three months to `nihms_monitor_<timestamp>.csv` in the data directory, and loads the file. Once the file has been loaded it is renamed with a suffix of ".done", e.g. nihms_monitor_20261201104323.csv.done.
+This logs in to NIHMS, downloads the manuscripts with activity in the last three months to the data directory, and loads them.
+
+The months are downloaded in batches of at most two months, so that a long period does not become one large request. With the defaults there are two batches. Each batch is saved as `nihms_monitor_<activity after>_<activity before>_<timestamp>.csv`. All of the batches are downloaded after one login, and then loaded one at a time, the batch with the oldest activity first. Once a file has been loaded it is renamed with a suffix of ".done", e.g. nihms_monitor_2026-09-01_2026-11-01_20261201104323.csv.done. The end date of a batch is the start date of the next, so a manuscript can be in two files. It has the same data in both.
 
 The options are:
 
 ```text
 -m, -harvestMonths, --harvestMonths N - Number of months of NIHMS activity to download, counting back from today.
+-b, -batchMonths, --batchMonths N - The most months of NIHMS activity to download in one request.
 -f, -file, --file FILE - Path of a CSV file previously downloaded from the NIHMS institutional monitor.
                          Nothing is downloaded from NIHMS and this file is loaded instead.
 -h, -help, --help - Print the options.
@@ -164,7 +168,7 @@ java -jar pass-nihms-loader-exec.jar -m 12
 To load a file again, or to load a file that was downloaded from the institutional monitor in a browser:
 
 ```shell
-java -jar pass-nihms-loader-exec.jar -f /data/nihmsloader/data/nihms_monitor_20261201104323.csv.done
+java -jar pass-nihms-loader-exec.jar -f /data/nihmsloader/data/nihms_monitor_2026-09-01_2026-11-01_20261201104323.csv.done
 ```
 
 Loading the same data again is safe. Records that are already up to date in PASS are not changed.
@@ -213,7 +217,7 @@ The module is a single jar. Its classes are in packages under `org.eclipse.pass.
   * `NihmsLoaderCLIRunner` processes the command-line arguments, runs the harvest unless a file was provided, runs the transform and load, and renames a downloaded file to ".done".
   * `NihmsLoaderConfig` creates the PASS client.
 * **Harvest** (package `harvest`):
-  * `NihmsHarvester` logs in, downloads the CSV for the date range and saves it in the data directory.
+  * `NihmsHarvester` logs in, divides the months to harvest into batches, and downloads the CSV of each batch to the data directory.
   * `NihmsLoginService` logs in to NIHMS with the eRA Commons account.
   * `NihmsHttpClient` holds the HTTP client and the session cookies shared by the login and the download. The cookies are kept in memory only.
 * **Transform and load** (package `load`):
