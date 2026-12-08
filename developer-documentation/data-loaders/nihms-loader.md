@@ -46,15 +46,15 @@ The CSV has one row for each manuscript, identified by its NIHMS ID. The NIHMS L
 | `NIHMSID`                   | NIHMS ID without the `NIHMS` prefix. Matched against the `depositStatusRef` of a PASS `Deposit`, and added to the `externalIds` of the `RepositoryCopy`.                |
 | `PMID`                      | Used to find or create the `Publication`. Empty until NIH assigns a PMID.                                                                                             |
 | `PMCID`                     | PMC ID without the `PMC` prefix. Added to the `externalIds` of the `RepositoryCopy` and used for its `accessUrl`.                                                       |
-| `manuscript-title`          | Title of a new `Publication` when PubMed does not have a record for the PMID.                                                                                          |
+| `manuscript-title`          | Title of a new `Publication` when PubMed does not have a record for the PMID. Line breaks and repeated spaces in it are replaced by one space.                         |
 | `current-status`            | Where the manuscript is in the NIHMS process. See [Manuscript status](#manuscript-status).                                                                             |
 | `days-in-current-status`    | Number of days the manuscript has had its current status. Used to decide whether it is stalled.                                                                        |
-| `submission-date`           | The `submittedDate` of a `Submission` that the NIHMS Loader marks as submitted.                                                                                       |
+| `submission-date`           | The `submittedDate` of a `Submission` that the NIHMS Loader marks as submitted. When the column is empty, the `submittedDate` is left empty.                          |
 | `initial-approval-date`     | When present, the `RepositoryCopy` is in progress.                                                                                                                    |
 | `tagging-completion-date`   | When present, the `RepositoryCopy` is in progress.                                                                                                                    |
 | `grant-project-employee-id` | The grants of the manuscript separated by <code>&#124;</code>, for example <code>R01 NS124084&#124;R01 NS127344</code>. Each grant is processed as a separate record. |
 
-The file is rejected if one of these columns is missing. A row that cannot be read, for example because its status is not known to the NIHMS Loader, is logged as a failure and the rest of the file is still loaded.
+The file is rejected if one of these columns is missing. A row that cannot be read, for example because its status is not known to the NIHMS Loader, is logged as a failure and the rest of the file is still loaded. A manuscript whose status is `Withdrawn from PMC`, or that has no status, is not loaded: it is logged and counted as skipped.
 
 ### Manuscript status
 
@@ -63,8 +63,9 @@ The `current-status` column decides the status of the `RepositoryCopy`, and of t
 | `current-status`                                                                                                                                                                                            | `RepositoryCopy.copyStatus`                                                                    | `Deposit.depositStatus` |
 |:------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|:-----------------------------------------------------------------------------------------------|:------------------------|
 | Available in PMC<br>Under embargo in PMC (PMCID Assigned)                                                                                                                                                   | `complete`                                                                                     | `accepted`              |
-| Submitter's File(s) Requested<br>Submitter's Initial Approval or Designation of Reviewer Requested<br>Reviewer's Initial Approval Requested<br>Reviewer's Final Approval Requested                          | `stalled` after 30 days in the status, before that as the next row                             | `submitted`             |
-| NIHMS Submission Review and File Preparation<br>NIHMS Conversion to PMC Documents<br>NIHMS Review of PMC Documents<br>NLM Verification of Journal Information<br>Pending Final Citation Data<br>Sent to PMC | `in-progress` if there is an initial approval or tagging completion date, otherwise `accepted` | `submitted`             |
+| Submitter's Action Requested Prior to File Upload<br>Submitter's File(s) Requested<br>Submitter's Initial Approval or Designation of Reviewer Requested | Not submitted yet, see the notes. A `RepositoryCopy` that exists is `stalled` after 30 days in the status, and `accepted` before that | `submitted` |
+| Reviewer's Initial Approval Requested<br>Reviewer's Final Approval Requested<br>Reviewer's Approval of the Submission Statement Requested<br>Reviewer's File(s) Requested<br>Submitter's Action Requested Following Reviewer's Rejection of Initial Submission | `stalled` after 30 days in the status, before that as the next row | `submitted` |
+| NIHMS Submission Review and File Preparation<br>NIHMS Conversion to PMC Documents<br>NIHMS Review of PMC Documents<br>NIHMS Revision of PMC Documents Following Reviewer's Rejection<br>NLM Verification of Journal Information<br>Pending Final Citation Data<br>Sent to PMC | `in-progress` if there is an initial approval or tagging completion date, otherwise `accepted` | `submitted`             |
 | Manuscript Removed from Processing                                                                                                                                                                          | `rejected`                                                                                     | `rejected`              |
 
 Notes:
@@ -72,20 +73,21 @@ Notes:
 * **Stalled is a PASS definition.** NIH does not flag stalled manuscripts in the CSV. PASS treats a manuscript as stalled when NIHMS has been waiting on the submitter or reviewer for at least `nihmsetl.stalled.days` days. A stalled manuscript becomes in progress again once the person has acted.
 * A `RepositoryCopy` that is `complete` is never changed to another status.
 * A manuscript removed from processing never creates anything in PASS. It only updates a manuscript that is already in PASS.
+* **A manuscript that is not submitted yet never creates anything in PASS.** The submitter has started the manuscript in NIHMS and has not finished submitting it, and the CSV has no `submission-date` for it. The record is skipped unless PASS already has a `RepositoryCopy` for the publication in the NIHMS repository, or a `Deposit` with the NIHMS ID. A `RepositoryCopy` and `Submission` that exist are updated, and no `Publication`, `RepositoryCopy` or `Submission` is created.
 
 ### How a record is matched to PASS
 
 Each manuscript and grant combination is processed as follows:
 
 1. The `Grant` is looked up by award number. If the grant is not in PASS the record is skipped. This is expected for grants of other institutions listed on the same manuscript.
-2. The `Publication` is looked up by PMID. If it is not found, a `Deposit` whose `depositStatusRef` is `nihms-id:<NIHMSID>` is looked up, which finds manuscripts that were deposited through PASS. If it is still not found, the DOI is retrieved from the [NCBI Entrez API](https://www.ncbi.nlm.nih.gov/books/NBK25497/) and the `Publication` is looked up by DOI. Otherwise a new `Publication` is created.
+2. The `Publication` is looked up by PMID. A `Deposit` whose `depositStatusRef` is `nihms-id:<NIHMSID>` is also looked up, which finds manuscripts that were deposited through PASS. The status of the `Deposit` is updated, and its publication is used when none was found by PMID. A `Deposit` that belongs to another publication than the one with the PMID is logged and left as it is. If the publication is still not found, the DOI is retrieved from the [NCBI Entrez API](https://www.ncbi.nlm.nih.gov/books/NBK25497/) and the `Publication` is looked up by DOI. Otherwise a new `Publication` is created.
 3. A manuscript **without a PMID** is only processed when a PASS `Deposit` has its NIHMS ID. Otherwise the record is skipped, and it is loaded by a later run once NIH has assigned the PMID.
 4. The `RepositoryCopy` of the publication in the NIHMS repository is created or updated with the NIHMS ID, the PMC ID and the status.
-5. The `Submission` of the publication by the PI of the grant is updated. If there is none, the submission of the matched `Deposit` is used, and otherwise a new `Submission` is created with the PI as submitter. The grant is added to the submission if it is missing.
+5. The `Submission` of the publication by the PI of the grant is updated. If there is none, the submission of the matched `Deposit` is used, and otherwise a new `Submission` is created with the PI as submitter. The grant is added to the submission if it is missing. A `Submission`, `RepositoryCopy` or `Deposit` is only written to PASS when the record changes it, so loading the same file again changes nothing.
 
 Records that are skipped or fail are counted in the log at the end of the run: `40 records were processed: 34 loaded, 5 skipped, 1 failed.`
 
-A manuscript that is complete and has a PMC ID is recorded in a cache file, and is not processed again by later runs.
+A manuscript that is complete and has a PMC ID is recorded in a cache file in `nihmsetl.cache.dir`, and is not processed again by later runs. This only has an effect when that directory is on storage that survives between runs.
 
 ### Differences from PACM
 
