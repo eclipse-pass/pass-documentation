@@ -29,7 +29,6 @@ As of release `1.13.0`, a [CycloneDX Software Bill Of Materials (SBOM)](https://
 * [pass-notification-service](https://repo1.maven.org/maven2/org/eclipse/pass/pass-notification-service/)
 * [pass-grant-loader](https://repo1.maven.org/maven2/org/eclipse/pass/pass-grant-loader/)
 * [pass-journal-loader-nih](https://repo1.maven.org/maven2/org/eclipse/pass/pass-journal-loader-nih/)
-* [nihms-data-harvest](https://repo1.maven.org/maven2/org/eclipse/pass/nihms-data-harvest/)
-* [nihms-data-transform-load](https://repo1.maven.org/maven2/org/eclipse/pass/nihms-data-transform-load/)
+* [pass-nihms-loader](https://repo1.maven.org/maven2/org/eclipse/pass/pass-nihms-loader/)
 * [pass-data-client](https://repo1.maven.org/maven2/org/eclipse/pass/pass-data-client/)
 * [pass-ui (Located in the / directory of the docker image)](https://github.com/eclipse-pass/pass-ui/pkgs/container/pass-ui)

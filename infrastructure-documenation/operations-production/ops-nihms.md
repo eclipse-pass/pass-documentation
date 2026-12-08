@@ -36,16 +36,17 @@ part of the Publisher Bulk-Upload process described above.
 
 ## NIHMS Data Loader
 
-The NIHMS data loader checks PMC submissions and updates PASS submissions with assigned PMC IDs when appropriate. This 
-requires an NIH Public Access Compliance Monitor (PACM) API token.
+The NIHMS data loader downloads the status of the institution's manuscripts from the 
+[NIHMS institutional monitor](https://www.nihms.nih.gov/institution/) and updates PASS submissions, for example with 
+assigned PMC IDs when appropriate. This requires an eRA Commons account that has access to the institutional monitor.
 
-### NIHMS Data Loader API Token
+### NIHMS Data Loader credentials
 
-An NIH/ERA account must be created to obtain the [PACM API Token](./ops-loaders.md#pacm-api-token).
+An NIH/ERA account must be created as described in [NIHMS Login Credentials](./ops-loaders.md#nihms-login-credentials).
+The account must sign in with a user name and password only.
 
-The API token can be manually retrieved from [PACM website](https://www.ncbi.nlm.nih.gov/pmc/utils/pacm).  The token is 
-valid for three months and there is currently no way to automatically refresh the token through PACM.  PASS does provide
-an option to automatically refresh the token using the NIHMS API Token Refresh Automation container.
+The user name and password are provided to the NIHMS data loader as the `NIHMS_USER` and `NIHMS_PASSWORD` environment 
+variables, or as parameters in the AWS Systems Manager Parameter Store. There is no token to retrieve or refresh.
 
 ## NIHMS Troubleshooting
 
