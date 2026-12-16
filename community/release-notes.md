@@ -1,3 +1,22 @@
+## Release v2.6.0
+### Date: December 16, 2026
+
+Release Manager: Mark Patton, JHU
+
+This release includes code cleanups, dependency updates, user interface fixes, and updates for accessibility.
+
+[Tickets Completed](https://github.com/eclipse-pass/main/milestone/41?closed=1)
+
+Release Components:
+* [main](https://github.com/eclipse-pass/main/releases/tag/2.6.0)
+* [pass-core](https://github.com/eclipse-pass/pass-core/releases/tag/2.6.0)
+* [pass-docker](https://github.com/eclipse-pass/pass-docker/releases/tag/2.6.0)
+* [pass-acceptance-testing](https://github.com/eclipse-pass/pass-acceptance-testing/releases/tag/2.6.0)
+* [pass-support](https://github.com/eclipse-pass/pass-support/releases/tag/2.6.0)
+* [pass-ui](https://github.com/eclipse-pass/pass-ui/releases/tag/2.6.0)
+* [pass-documentation](https://github.com/eclipse-pass/pass-documentation/releases/tag/2.6.0)
+
+
 ## Release v2.5.1
 ### Date: April 13, 2026
 
