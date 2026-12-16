@@ -16,7 +16,7 @@ The Journal Loader facilitates the automated loading of journal data, particular
 
 ## [NIHMS Loader](./nihms-loader.md)
 
-The NIHMS Loader specifically targets the loading and transformation of manuscript submission data from the NLM’s Public Access Compliance Monitor (PACM) into PASS. This enables publications in PASS to be updated appropriately with their publication information that is in PubMed Central. The PACM [user guide](https://www.ncbi.nlm.nih.gov/pmc/utils/pacm/static/pacm-user-guide.pdf) explains the background of the PACM system and its data. It will assist in setting up the appropriate accounts in order to access the PACM system and API.
+The NIHMS Loader specifically targets the loading and transformation of manuscript submission data from the [NIHMS institutional monitor](https://www.nihms.nih.gov/institution/) into PASS. This enables publications in PASS to be updated appropriately with their status in the NIH Manuscript Submission system and their publication information that is in PubMed Central. An eRA Commons account with access to the institutional monitor of the institution is required.
 
 # Technologies Utilized
 
@@ -29,11 +29,11 @@ The NIHMS Loader specifically targets the loading and transformation of manuscri
 The following resources cover external resources for data extraction and the infrastructure used to run the Data Loaders:
 
 * PubMed Central Resources
-    * [PACM Guide](https://www.ncbi.nlm.nih.gov/pmc/utils/pacm/static/pacm-user-guide.pdf)
     * [PMC APIs](https://www.ncbi.nlm.nih.gov/pmc/tools/developers/#pmc-apis)
 * NIHMS Resources
     * [NIH Manuscript Submission](https://www.nihms.nih.gov)
     * [NIH Manuscript Submission Process](https://www.nihms.nih.gov/about/overview/)
+    * [NIHMS institutional monitor](https://www.nihms.nih.gov/institution/)
 * PASS
   * [PASS Architecture](../../welcome-guide/deployment-architecture.md)
   * [PASS Support](https://github.com/eclipse-pass/pass-support)

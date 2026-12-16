@@ -79,6 +79,7 @@
     * [PASS Versioning](infrastructure-documenation/operations-production/ops-version.md)
     * [How to Deploy](infrastructure-documenation/operations-production/ops-deploy.md)
     * [Monitoring](infrastructure-documenation/operations-production/ops-monitor.md)
+    * [NIHMS Credentials Configuration](infrastructure-documenation/operations-production/ops-nihms.md)
     * [Data Loaders](infrastructure-documenation/operations-production/ops-loaders.md)
     * [Data & Backups](infrastructure-documenation/operations-production/ops-data-backup.md)
     * [Eclipse Operations](infrastructure-documenation/operations-production/ops-eclipse.md)

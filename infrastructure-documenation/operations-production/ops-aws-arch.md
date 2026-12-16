@@ -103,7 +103,8 @@ The Data Loaders (Journal, Grant, Publication) are executed as AWS Batch jobs wi
 environments, each designed to accommodate specific data processing needs. The batch jobs leverage AWS services like S3
 for configuration management, EventBridge Scheduler for scheduling batch jobs, and ECS Fargate for
 executing the containerized data loaders. The data loaders have the required permissions for accessing resources like S3
-buckets and connecting to the PASS Core API.
+buckets and connecting to the PASS Core API. The NIHMS Loader also reads the credentials it uses to log in to NIHMS from 
+the SSM Parameter store.
 
 ### Application Load Balancers (ALB)
 
